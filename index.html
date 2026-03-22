@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"><title>Breathe</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07090F;--surface:#0E1120;--card:#131828;--card2:#182035;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.11);
+  --accent:#8AAEFF;--accent2:#C4A8FF;--accent3:#6EF5C4;
+  --short:#FFB86C;--long:#8AAEFF;
+  --text:#ECF0FF;--text2:#7880A4;--text3:#3A4060;
+  --success:#6EF5C4;--warn:#FFD580;--danger:#FF7096;
+  --focus:#A8FF78;--focus2:#78FFD6;
+  --r:18px;--rsm:12px;
+  --shadow:0 8px 40px rgba(0,0,0,.5);
+}
+[data-theme=light]{
+  --bg:#EEF2FF;--surface:#fff;--card:#fff;--card2:#F4F7FF;
+  --border:rgba(0,0,0,.06);--border2:rgba(0,0,0,.1);
+  --accent:#5070EF;--accent2:#9060E0;--accent3:#00B896;
+  --short:#E08020;--long:#5070EF;
+  --text:#141830;--text2:#7080A8;--text3:#C0C8E0;
+  --shadow:0 8px 40px rgba(0,0,0,.1);
+  --focus:#2D8048;--focus2:#1A6B60;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;}
+body{font-family:'Heebo',sans-serif;color:var(--text);background:var(--bg);border-radius:16px;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ── LAYOUT ── */
+#app{display:flex;height:100vh;overflow:hidden;position:relative;}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px);}
+.orb-1{width:260px;height:260px;background:rgba(138,174,255,.08);top:-60px;right:-40px;}
+.orb-2{width:180px;height:180px;background:rgba(196,168,255,.07);bottom:60px;left:-30px;}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:64px;background:var(--surface);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:14px 0;z-index:10;flex-shrink:0;-webkit-app-region:no-drag;
+}
+.logo-mark{
+  width:38px;height:38px;border-radius:12px;margin-bottom:22px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  animation:logo-float 4s ease-in-out infinite;flex-shrink:0;
+}
+@keyframes logo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.nav-btn{
+  width:42px;height:42px;border-radius:13px;border:none;
+  background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;margin:2px 0;
+  transition:all .22s cubic-bezier(.4,0,.2,1);color:var(--text2);position:relative;
+}
+.nav-btn:hover{background:var(--border);color:var(--text);transform:scale(1.08);}
+.nav-btn.active{background:var(--accent);color:white;box-shadow:0 0 18px rgba(138,174,255,.4);}
+.nav-btn.active::after{content:'';position:absolute;right:-1px;width:3px;height:18px;background:var(--accent);border-radius:2px 0 0 2px;}
+.nav-btn.focus-active{background:linear-gradient(135deg,#A8FF78,#78FFD6);color:#0a2010 !important;}
+.sidebar-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;}
+
+/* ── TITLEBAR ── */
+#titlebar{
+  position:absolute;top:0;left:64px;right:0;height:34px;
+  display:flex;align-items:center;justify-content:flex-end;
+  padding:0 10px;-webkit-app-region:drag;z-index:20;
+}
+.win-btn{
+  width:26px;height:26px;border-radius:7px;border:none;background:transparent;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:var(--text2);transition:all .15s;-webkit-app-region:no-drag;margin-right:2px;
+}
+.win-btn:hover{background:var(--border);color:var(--text);}
+.win-btn.close:hover{background:var(--danger);color:white;}
+
+/* ── CONTENT ── */
+#content{flex:1;overflow-y:auto;overflow-x:hidden;padding:42px 18px 18px;position:relative;z-index:1;}
+.page{display:none;animation:pageIn .28s cubic-bezier(.4,0,.2,1);}
+.page.active{display:block;}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TYPOGRAPHY ── */
+.page-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text);margin-bottom:2px;line-height:1.2;}
+.page-sub{font-size:12px;color:var(--text2);margin-bottom:14px;}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin:18px 0 8px;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:10px;box-shadow:var(--shadow);}
+.card:hover{border-color:var(--border2);}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:var(--rsm);padding:12px 14px;margin-bottom:6px;}
+
+/* ── MASCOT ── */
+.mascot-panel{
+  display:flex;align-items:center;gap:14px;
+  background:linear-gradient(135deg,rgba(138,174,255,.07),rgba(196,168,255,.04));
+  border:1px solid rgba(138,174,255,.14);border-radius:var(--r);
+  padding:12px 16px;margin-bottom:14px;overflow:hidden;position:relative;
+}
+.lottie-wrap{
+  width:64px;height:64px;flex-shrink:0;border-radius:50%;
+  background:rgba(138,174,255,.08);border:1.5px solid rgba(138,174,255,.15);
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.mascot-text h4{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:3px;}
+.mascot-text p{font-size:12px;color:var(--text2);line-height:1.5;}
+
+/* ── TIMER ── */
+.timer-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px 18px 18px;margin-bottom:10px;text-align:center;box-shadow:var(--shadow),0 0 40px rgba(138,174,255,.08);}
+.timer-lbl{font-size:11px;color:var(--text2);margin-bottom:4px;letter-spacing:.05em;}
+.timer-big{font-family:'Playfair Display',serif;font-size:56px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:10px;text-shadow:0 0 40px rgba(138,174,255,.2);}
+.break-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:12px;}
+.badge-short{background:rgba(255,184,108,.12);color:var(--short);border:1px solid rgba(255,184,108,.2);}
+.badge-long {background:rgba(138,174,255,.12);color:var(--long); border:1px solid rgba(138,174,255,.2);}
+.prog-track{height:5px;background:var(--border);border-radius:3px;margin-bottom:16px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s linear;width:0%;}
+
+/* ── ACTIVE HOURS BADGE ── */
+.active-hours-status{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:10px;margin-bottom:10px;font-size:12px;
+}
+.ahs-active{background:rgba(110,245,196,.08);border:1px solid rgba(110,245,196,.2);color:var(--success);}
+.ahs-inactive{background:rgba(255,112,150,.08);border:1px solid rgba(255,112,150,.2);color:var(--danger);}
+.ahs-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.ahs-active .ahs-dot{background:var(--success);animation:pulse-dot 2s ease-in-out infinite;}
+.ahs-inactive .ahs-dot{background:var(--danger);}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}
+
+/* ── BUTTONS ── */
+.btn{border:none;border-radius:var(--rsm);cursor:pointer;font-family:'Heebo',sans-serif;font-weight:700;transition:all .2s cubic-bezier(.4,0,.2,1);display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.btn:active{transform:scale(.95);}
+.btn-primary{background:var(--accent);color:white;padding:11px 22px;font-size:14px;box-shadow:0 4px 20px rgba(138,174,255,.3);}
+.btn-primary:hover{background:var(--accent2);box-shadow:0 6px 26px rgba(196,168,255,.4);}
+.btn-ghost{background:var(--card2);color:var(--text);padding:11px 18px;font-size:13px;border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border2);}
+.btn-danger{background:rgba(255,112,150,.1);color:var(--danger);border:1px solid rgba(255,112,150,.2);padding:11px 20px;font-size:13px;}
+.btn-danger:hover{background:rgba(255,112,150,.18);}
+.btn-focus{background:linear-gradient(135deg,#A8FF78,#78FFD6);color:#0a2010;padding:11px 22px;font-size:14px;box-shadow:0 4px 20px rgba(168,255,120,.3);}
+.btn-focus:hover{box-shadow:0 6px 28px rgba(168,255,120,.45);}
+.btn-full{width:100%;padding:14px;font-size:15px;border-radius:14px;margin-top:8px;}
+.btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+
+/* ── STATS STRIP ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;}
+.stat-chip{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 6px;text-align:center;}
+.stat-val{font-size:20px;font-weight:800;color:var(--accent);line-height:1;}
+.stat-lbl{font-size:10px;color:var(--text2);margin-top:3px;}
+
+/* ── QUICK BTNS ── */
+.quick-btn{
+  width:100%;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:13px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;
+  margin-bottom:7px;transition:all .2s;font-family:'Heebo',sans-serif;color:var(--text);
+}
+.quick-btn:hover{border-color:var(--accent);background:rgba(138,174,255,.04);transform:translateX(-2px);}
+.q-icon{font-size:22px;}.q-text{flex:1;text-align:right;}
+.q-title{font-weight:700;font-size:13px;}.q-sub{font-size:11px;color:var(--text2);}
+.q-arrow{color:var(--text3);font-size:12px;}
+
+/* ── BREAK TYPES ── */
+.break-types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.break-type{border-radius:var(--r);padding:16px 14px;border:1.5px solid transparent;transition:all .25s;position:relative;overflow:hidden;}
+.bt-short{background:rgba(255,184,108,.05);border-color:rgba(255,184,108,.18);}
+.bt-long {background:rgba(138,174,255,.05);border-color:rgba(138,174,255,.18);}
+.bt-icon{font-size:26px;margin-bottom:6px;}
+.bt-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.bt-every{font-size:11px;font-weight:800;}
+.bt-every.short{color:var(--short);}
+.bt-every.long{color:var(--long);}
+.bt-desc{font-size:10px;color:var(--text2);margin-top:3px;line-height:1.4;}
+
+/* ── FOCUS MODE CARD ── */
+.focus-card{
+  background:linear-gradient(135deg,rgba(168,255,120,.06),rgba(120,255,214,.04));
+  border:1.5px solid rgba(168,255,120,.15);
+  border-radius:var(--r);padding:18px;margin-bottom:10px;
+}
+.focus-card.active-focus{
+  border-color:rgba(168,255,120,.4);
+  background:linear-gradient(135deg,rgba(168,255,120,.1),rgba(120,255,214,.07));
+  box-shadow:0 0 30px rgba(168,255,120,.1);
+}
+.focus-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.focus-title{font-size:15px;font-weight:800;color:var(--focus);}
+.focus-sub{font-size:12px;color:var(--text2);margin-bottom:10px;}
+.pomodoro-ring{
+  display:flex;align-items:center;justify-content:center;
+  gap:20px;padding:12px 0;
+}
+.pom-timer{
+  font-family:'Playfair Display',serif;font-size:44px;font-weight:700;
+  color:var(--focus);text-align:center;text-shadow:0 0 30px rgba(168,255,120,.2);
+}
+.pom-phase{font-size:12px;color:var(--text2);text-align:center;margin-bottom:4px;}
+.pom-cycles{display:flex;gap:6px;justify-content:center;margin-bottom:12px;}
+.pom-dot{width:10px;height:10px;border-radius:50%;background:var(--border2);transition:.3s;}
+.pom-dot.done{background:var(--focus);}
+.pom-dot.active{background:var(--focus);box-shadow:0 0 8px rgba(168,255,120,.5);}
+
+/* ── POMODORO PAGE ── */
+.pom-card{
+  background:linear-gradient(135deg,rgba(168,255,120,.05),rgba(120,255,214,.03));
+  border:1px solid rgba(168,255,120,.12);
+  border-radius:var(--r);padding:24px 18px;text-align:center;margin-bottom:10px;
+}
+
+/* ── BREATHING ── */
+.ex-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.ex-tab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text2);transition:all .2s;font-family:'Heebo',sans-serif;}
+.ex-tab:hover{border-color:var(--accent);color:var(--text);}
+.ex-tab.active{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 2px 12px rgba(138,174,255,.35);}
+.breath-scene{display:flex;align-items:center;justify-content:center;gap:20px;padding:16px 0;}
+.breath-orb-wrap{position:relative;width:110px;height:110px;}
+.breath-orb-rings{position:absolute;inset:0;border-radius:50%;}
+.bor{position:absolute;border-radius:50%;border:1px solid var(--accent);animation:ring-p 3s ease-in-out infinite;}
+.bor:nth-child(1){inset:20%;animation-delay:0s;opacity:.2;}
+.bor:nth-child(2){inset:10%;animation-delay:.4s;opacity:.12;}
+.bor:nth-child(3){inset:0;animation-delay:.8s;opacity:.07;}
+@keyframes ring-p{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#breath-orb{position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--accent2),var(--accent));box-shadow:0 0 28px rgba(138,174,255,.5);transition:all .4s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;justify-content:center;}
+.breath-phase{font-size:22px;font-weight:800;color:var(--accent);text-align:center;margin:6px 0 2px;min-height:30px;transition:color .4s;}
+.breath-cycle{font-size:12px;color:var(--text2);text-align:center;margin-bottom:12px;}
+.breath-lottie{width:100px;height:100px;border-radius:50%;background:rgba(138,174,255,.05);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+
+/* ── STRETCHES ── */
+.stretch-lottie-big{
+  width:180px;height:180px;margin:0 auto 10px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,rgba(138,174,255,.1),rgba(196,168,255,.05));
+  border:1px solid rgba(138,174,255,.1);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.stretch-dots{display:flex;gap:5px;justify-content:center;margin:10px 0;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border2);transition:all .3s;cursor:pointer;}
+.dot.active{background:var(--accent);width:18px;border-radius:4px;}
+.stretch-timer-big{font-family:'Playfair Display',serif;font-size:52px;font-weight:700;color:var(--accent);text-align:center;line-height:1;margin:6px 0;}
+.stretch-nav{display:flex;gap:7px;align-items:center;}
+.stretch-nav .btn-ghost{width:42px;padding:11px 0;flex-shrink:0;}
+.stretch-nav .btn-primary{flex:1;}
+
+/* ── STATS PAGE ── */
+.stats-big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.stat-big{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center;}
+.stat-big .sv{font-family:'Playfair Display',serif;font-size:40px;font-weight:700;line-height:1;margin-bottom:4px;}
+.stat-big .sl{font-size:11px;color:var(--text2);}
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;}
+.chart-bars{display:flex;align-items:flex-end;gap:5px;height:90px;margin-bottom:6px;}
+.chart-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;}
+.chart-bar{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent2),var(--accent));transition:height .5s cubic-bezier(.4,0,.2,1);min-height:4px;}
+.chart-bar.empty{background:var(--border);}
+.chart-lbl{font-size:9px;color:var(--text2);}
+.chart-val{font-size:9px;color:var(--accent);font-weight:800;}
+
+/* ── SHARE BUTTONS ── */
+.share-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.share-btn{
+  padding:12px 8px;border-radius:14px;border:none;cursor:pointer;
+  font-family:'Heebo',sans-serif;font-size:12px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:all .2s;
+}
+.share-btn:active{transform:scale(.95);}
+.share-fb   {background:rgba(24,119,242,.12);color:#1877F2;border:1px solid rgba(24,119,242,.25);}
+.share-ig   {background:rgba(225,48,108,.12);color:#E1306C;border:1px solid rgba(225,48,108,.25);}
+.share-tw   {background:rgba(29,161,242,.12);color:#1DA1F2;border:1px solid rgba(29,161,242,.25);}
+.share-wa   {background:rgba(37,211,102,.12);color:#25D366;border:1px solid rgba(37,211,102,.25);}
+.share-tg   {background:rgba(0,136,204,.12);color:#0088CC;border:1px solid rgba(0,136,204,.25);}
+.share-copy {background:rgba(138,174,255,.12);color:var(--accent);border:1px solid rgba(138,174,255,.25);}
+.share-icon {font-size:22px;}
+.share-btn:hover{filter:brightness(1.15);transform:translateY(-2px);}
+
+/* ── SETTINGS ── */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);}
+.setting-row:last-child{border-bottom:none;}
+.setting-lbl{font-size:13px;color:var(--text);}
+.setting-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.toggle{position:relative;width:42px;height:23px;cursor:pointer;}
+.toggle input{display:none;}
+.toggle-track{width:100%;height:100%;background:var(--border2);border-radius:12px;transition:background .25s;display:block;}
+.toggle input:checked+.toggle-track{background:var(--accent);}
+.toggle-thumb{position:absolute;top:3px;right:3px;width:17px;height:17px;background:white;border-radius:50%;transition:right .25s cubic-bezier(.4,0,.2,1);pointer-events:none;}
+.toggle input:checked~.toggle-thumb{right:calc(100% - 20px);}
+.slider-wrap{display:flex;align-items:center;gap:8px;}
+.slider-wrap input[type=range]{-webkit-appearance:none;width:130px;height:4px;background:var(--border2);border-radius:2px;outline:none;cursor:pointer;}
+.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(138,174,255,.5);cursor:pointer;}
+.slider-val{font-size:12px;color:var(--accent);width:34px;text-align:center;}
+.num-input{display:flex;align-items:center;gap:5px;}
+.num-input button{width:28px;height:28px;border-radius:8px;border:1px solid var(--border2);background:var(--border);color:var(--text);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:'Heebo';}
+.num-input button:hover{background:var(--accent);border-color:var(--accent);color:white;}
+.num-input span{font-size:13px;font-weight:700;color:var(--text);min-width:36px;text-align:center;}
+.time-input{
+  background:var(--card2);border:1px solid var(--border2);border-radius:8px;
+  padding:6px 10px;color:var(--text);font-family:'Heebo',sans-serif;font-size:13px;
+  outline:none;width:90px;text-align:center;
+}
+.time-input:focus{border-color:var(--accent);}
+.sound-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;}
+.sound-chip{padding:9px 5px;border-radius:10px;border:1px solid var(--border);background:var(--card2);cursor:pointer;text-align:center;transition:all .2s;font-family:'Heebo',sans-serif;color:var(--text2);font-size:11px;}
+.sound-chip:hover{border-color:var(--accent);color:var(--text);}
+.sound-chip.active{border-color:var(--accent);background:rgba(138,174,255,.1);color:var(--accent);}
+.sound-chip .si{font-size:19px;display:block;margin-bottom:3px;}
+.theme-row{display:flex;gap:7px;}
+.theme-chip{flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--card2);cursor:pointer;text-align:center;font-size:12px;font-family:'Heebo',sans-serif;color:var(--text2);transition:all .2s;}
+.theme-chip.active{border-color:var(--accent);background:rgba(138,174,255,.1);color:var(--accent);}
+.blocked-sites{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.site-tag{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 12px;border-radius:8px;background:var(--card2);
+  border:1px solid var(--border);font-size:12px;color:var(--text);
+}
+.site-tag button{background:none;border:none;cursor:pointer;color:var(--danger);font-size:14px;padding:0;}
+.add-site-row{display:flex;gap:8px;margin-top:6px;}
+.add-site-input{
+  flex:1;background:var(--card2);border:1px solid var(--border2);border-radius:8px;
+  padding:7px 12px;color:var(--text);font-family:'Heebo',sans-serif;font-size:12px;outline:none;
+}
+.add-site-input:focus{border-color:var(--accent);}
+.add-site-input::placeholder{color:var(--text3);}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="logo-mark">🌬️</div>
+    <button class="nav-btn active" data-page="home">🏠</button>
+    <button class="nav-btn" data-page="focus">🎯</button>
+    <button class="nav-btn" data-page="strength">💪</button>
+    <button class="nav-btn" data-page="breathing">🫁</button>
+    <button class="nav-btn" data-page="stretches">🧘</button>
+    <button class="nav-btn" data-page="stats">📊</button>
+    <button class="nav-btn" data-page="settings">⚙️</button>
+    <div class="sidebar-bottom">
+      <button class="nav-btn" id="theme-btn">🌙</button>
+    </div>
+  </div>
+
+  <!-- TITLEBAR -->
+  <div id="titlebar">
+    <button class="win-btn" id="btn-min">─</button>
+    <button class="win-btn close" id="btn-close">✕</button>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ══ HOME ══ -->
+    <div class="page active" id="page-home">
+      <div class="page-title">Breathe</div>
+      <div class="page-sub">הפסקה קטנה, תוצאה גדולה</div>
+
+      <div id="active-hours-status" class="active-hours-status ahs-active" style="display:none;">
+        <div class="ahs-dot"></div>
+        <span id="ahs-text">התוכנה פעילה</span>
+      </div>
+
+      <div class="mascot-panel">
+        <div class="lottie-wrap" id="lottie-home"></div>
+        <div class="mascot-text">
+          <h4 id="mascot-title">היי! 👋</h4>
+          <p id="mascot-msg">אני כאן לעזור לך לנוח ולשמור על הגוף שלך</p>
+        </div>
+      </div>
+
+      <div class="break-types">
+        <div class="break-type bt-short">
+          <div class="bt-icon">⚡</div>
+          <div class="bt-name">הפסקה קצרה</div>
+          <div class="bt-every short" id="short-badge">כל 20 דק'</div>
+          <div class="bt-desc">קום וזוז — רנדומלי!</div>
+        </div>
+        <div class="break-type bt-long">
+          <div class="bt-icon">🧘</div>
+          <div class="bt-name">הפסקה ארוכה</div>
+          <div class="bt-every long" id="long-badge">כל 60 דק'</div>
+          <div class="bt-desc">מתיחות ונשימות</div>
+        </div>
+      </div>
+
+      <div class="timer-card">
+        <div class="timer-lbl">הפסקה הבאה בעוד</div>
+        <div class="timer-big" id="home-timer">--:--</div>
+        <div id="home-badge" class="break-badge badge-short">⚡ הפסקה קצרה</div>
+        <div class="prog-track"><div class="prog-fill" id="home-prog"></div></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="ss-btn">▶ התחל</button>
+          <button class="btn btn-ghost"   id="skip-btn">⏭ דלג</button>
+          <button class="btn btn-ghost"   id="now-btn">🔔 עכשיו</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-chip"><div class="stat-val" id="s-today" style="color:var(--success)">0</div><div class="stat-lbl">היום</div></div>
+        <div class="stat-chip"><div class="stat-val" id="s-week"  style="color:var(--accent)">0</div><div class="stat-lbl">השבוע</div></div>
+        <div class="stat-chip"><div class="stat-val" id="s-streak" style="color:var(--accent2)">0</div><div class="stat-lbl">רצף</div></div>
+        <div class="stat-chip"><div class="stat-val" id="s-total" style="color:var(--warn)">0</div><div class="stat-lbl">סה"כ</div></div>
+      </div>
+
+      <div class="sec-lbl">פעולות מהירות</div>
+      <button class="quick-btn" onclick="showPage('focus')">
+        <span class="q-icon">🎯</span>
+        <span class="q-text"><div class="q-title">מוד למידה</div><div class="q-sub">Pomodoro + חסימת הסחות</div></span>
+        <span class="q-arrow">←</span>
+      </button>
+      <button class="quick-btn" onclick="showPage('strength')">
+        <span class="q-icon">💪</span>
+        <span class="q-text"><div class="q-title">תרגילי כוח</div><div class="q-sub">גב, בטן, רגליים</div></span>
+        <span class="q-arrow">←</span>
+      </button>
+      <button class="quick-btn" onclick="showPage('breathing')">
+        <span class="q-icon">🫁</span>
+        <span class="q-text"><div class="q-title">תרגיל נשימה</div><div class="q-sub">3 תרגילים לבחירה</div></span>
+        <span class="q-arrow">←</span>
+      </button>
+      <button class="quick-btn" onclick="showPage('stretches')">
+        <span class="q-icon">🧘</span>
+        <span class="q-text"><div class="q-title">מתיחות</div><div class="q-sub">8 מתיחות • ~5 דקות</div></span>
+        <span class="q-arrow">←</span>
+      </button>
+    </div>
+
+    <!-- ══ FOCUS MODE ══ -->
+    <div class="page" id="page-focus">
+      <div class="page-title">🎯 מוד למידה</div>
+      <div class="page-sub">ריכוז מלא, בלי הסחות דעת</div>
+
+      <!-- Pomodoro Timer -->
+      <div class="pom-card" id="pom-card">
+        <div class="pom-phase" id="pom-phase">זמן עבודה</div>
+        <div class="pom-timer" id="pom-timer">25:00</div>
+        <div class="pom-cycles" id="pom-cycles"></div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-focus" id="pom-start-btn">▶ התחל מוד למידה</button>
+          <button class="btn btn-ghost" id="pom-reset-btn" style="display:none;">↺ איפוס</button>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:12px;" id="pom-status"></div>
+      </div>
+
+      <!-- Focus stats -->
+      <div class="card" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+        <div><div style="font-size:24px;font-weight:800;color:var(--focus);" id="f-sessions">0</div><div style="font-size:10px;color:var(--text2);">סשנים</div></div>
+        <div><div style="font-size:24px;font-weight:800;color:var(--accent2);" id="f-minutes">0</div><div style="font-size:10px;color:var(--text2);">דקות</div></div>
+        <div><div style="font-size:24px;font-weight:800;color:var(--warn);" id="f-today">0</div><div style="font-size:10px;color:var(--text2);">היום</div></div>
+      </div>
+
+      <!-- Blocked sites -->
+      <div class="sec-lbl">אתרים חסומים במהלך הלמידה</div>
+      <div class="card">
+        <div class="blocked-sites" id="blocked-sites-list"></div>
+        <div class="add-site-row">
+          <input class="add-site-input" id="new-site-input" placeholder="הוסף אתר... (למשל: netflix.com)" type="text">
+          <button class="btn btn-ghost" onclick="addBlockedSite()" style="padding:7px 14px;font-size:12px;">+ הוסף</button>
+        </div>
+      </div>
+
+      <!-- Focus mode toggle -->
+      <div class="card" style="text-align:center;">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:14px;">הפעלת מוד למידה תחסום אתרים מסיחים ותשתיק התראות Windows</div>
+        <button class="btn btn-focus btn-full" id="focus-toggle-btn" onclick="toggleFocusMode()">🎯 הפעל מוד למידה</button>
+        <div style="font-size:11px;color:var(--danger);margin-top:8px;display:none;" id="focus-admin-warn">
+          ⚠️ חסימת אתרים דורשת הרצת התוכנה כמנהל (Run as Administrator)
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STRENGTH ══ -->
+    <div class="page" id="page-strength">
+      <div class="page-title">💪 תרגילי כוח</div>
+      <div class="page-sub">גב • בטן • רגליים</div>
+
+      <!-- Category filter -->
+      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;" id="strength-cats">
+        <button class="ex-tab active" onclick="filterStrength('all',this)">הכל</button>
+        <button class="ex-tab" onclick="filterStrength('back',this)">🦴 גב</button>
+        <button class="ex-tab" onclick="filterStrength('core',this)">💫 בטן</button>
+        <button class="ex-tab" onclick="filterStrength('legs',this)">🦵 רגליים</button>
+        <button class="ex-tab" onclick="filterStrength('strength',this)">💪 כוח</button>
+      </div>
+
+      <!-- Active exercise card -->
+      <div class="card" id="strength-active-card" style="text-align:center;display:none;">
+        <div style="font-size:64px;margin-bottom:6px;animation:bounce 1.6s ease-in-out infinite;" id="str-emoji">💪</div>
+        <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px;" id="str-name"></div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:12px;white-space:pre-line;" id="str-desc"></div>
+        <div style="font-size:11px;color:var(--accent);margin-bottom:14px;" id="str-tip"></div>
+        <div class="stretch-timer-big" id="str-timer">--</div>
+        <div class="prog-track" style="margin-bottom:14px;"><div class="prog-fill" id="str-prog" style="background:linear-gradient(90deg,#FFB86C,#FF7096);"></div></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="str-start-btn" style="min-width:140px;" onclick="toggleStrengthTimer()">▶ התחל</button>
+          <button class="btn btn-ghost" onclick="closeStrengthCard()">✕ סגור</button>
+        </div>
+      </div>
+
+      <!-- Exercise list -->
+      <div id="strength-list"></div>
+    </div>
+
+    <!-- ══ BREATHING ══ -->
+    <div class="page" id="page-breathing">
+      <div class="page-title">נשימה</div>
+      <div class="page-sub">בחר תרגיל ולחץ התחל</div>
+      <div class="mascot-panel">
+        <div class="lottie-wrap" id="lottie-breath-mascot"></div>
+        <div class="mascot-text"><h4>בוא נתנשם יחד 🌬️</h4><p>נשימה נכונה מורידה לחץ ומרגיעה</p></div>
+      </div>
+      <div class="ex-tabs" id="breath-tabs"></div>
+      <div class="card">
+        <p id="breath-desc" style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6;"></p>
+        <div class="breath-scene">
+          <div class="breath-lottie" id="lottie-breath-char"></div>
+          <div class="breath-orb-wrap">
+            <div class="breath-orb-rings"><div class="bor"></div><div class="bor"></div><div class="bor"></div></div>
+            <div id="breath-orb"><span style="font-size:22px;">🌬️</span></div>
+          </div>
+        </div>
+        <div class="breath-phase" id="breath-phase"></div>
+        <div class="breath-cycle" id="breath-cycle"></div>
+        <button class="btn btn-primary btn-full" id="breath-btn">▶ התחל</button>
+      </div>
+    </div>
+
+    <!-- ══ STRETCHES ══ -->
+    <div class="page" id="page-stretches">
+      <div class="page-title">מתיחות</div>
+      <div class="page-sub">8 מתיחות • ~5 דקות</div>
+      <div class="mascot-panel">
+        <div class="lottie-wrap" id="lottie-stretch-mascot"></div>
+        <div class="mascot-text"><h4>זמן להתמתח! 🧘</h4><p>הגוף שלך יודה לך</p></div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="stretch-lottie-big" id="stretch-display"></div>
+        <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:5px;" id="stretch-name"></div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:10px;white-space:pre-line;" id="stretch-instr"></div>
+        <div class="stretch-timer-big" id="stretch-timer">--</div>
+        <div class="prog-track" style="margin-bottom:14px;"><div class="prog-fill" id="stretch-prog" style="background:linear-gradient(90deg,var(--accent2),var(--accent3));"></div></div>
+        <div class="stretch-dots" id="stretch-dots"></div>
+        <div class="stretch-nav">
+          <button class="btn btn-ghost" id="stretch-prev">◀</button>
+          <button class="btn btn-primary" id="stretch-start-btn" style="flex:1;">▶ התחל</button>
+          <button class="btn btn-ghost" id="stretch-next">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STATS ══ -->
+    <div class="page" id="page-stats">
+      <div class="page-title">סטטיסטיקות</div>
+      <div class="page-sub">המסע שלך לבריאות טובה יותר</div>
+      <div class="mascot-panel">
+        <div class="lottie-wrap" id="lottie-stats-mascot"></div>
+        <div class="mascot-text"><h4>כל הכבוד! ⭐</h4><p id="stats-mascot-msg">אתה עושה עבודה מדהימה</p></div>
+      </div>
+      <div class="stats-big">
+        <div class="stat-big"><div class="sv" style="color:var(--success)" id="b-today">0</div><div class="sl">הפסקות היום</div></div>
+        <div class="stat-big"><div class="sv" style="color:var(--accent)" id="b-week">0</div><div class="sl">הפסקות השבוע</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;">
+        <div class="stat-big" style="padding:14px;"><div class="sv" style="color:var(--warn);font-size:28px;" id="b-total">0</div><div class="sl">סה"כ הפסקות</div></div>
+        <div class="stat-big" style="padding:14px;"><div class="sv" style="color:var(--accent2);font-size:28px;" id="b-streak">0</div><div class="sl">רצף ימים</div></div>
+        <div class="stat-big" style="padding:14px;"><div class="sv" style="color:var(--focus);font-size:28px;" id="b-focus">0</div><div class="sl">סשני למידה</div></div>
+      </div>
+
+      <div class="sec-lbl">7 ימים אחרונים</div>
+      <div class="chart-wrap"><div class="chart-bars" id="chart-bars"></div><div class="chart-bars" id="chart-lbls" style="height:auto;gap:5px;"></div></div>
+
+      <!-- Share achievements -->
+      <div class="sec-lbl">שתף את ההישגים שלך</div>
+      <div class="card">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:8px;" id="share-text-preview"></div>
+        <div class="share-grid">
+          <button class="share-btn share-fb"   onclick="shareTo('facebook')"><span class="share-icon">📘</span>Facebook</button>
+          <button class="share-btn share-ig"   onclick="shareTo('instagram')"><span class="share-icon">📸</span>Instagram</button>
+          <button class="share-btn share-tw"   onclick="shareTo('twitter')"><span class="share-icon">🐦</span>Twitter/X</button>
+          <button class="share-btn share-wa"   onclick="shareTo('whatsapp')"><span class="share-icon">💬</span>WhatsApp</button>
+          <button class="share-btn share-tg"   onclick="shareTo('telegram')"><span class="share-icon">✈️</span>Telegram</button>
+          <button class="share-btn share-copy" onclick="shareTo('copy')"><span class="share-icon">📋</span>העתק</button>
+        </div>
+      </div>
+
+      <div class="sec-lbl">הפסקות אחרונות</div>
+      <div id="recent-breaks"></div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div class="page" id="page-settings">
+      <div class="page-title">הגדרות</div>
+      <div class="page-sub">התאם את הכל לעצמך</div>
+
+      <div class="sec-lbl">⏱ הפסקה קצרה</div>
+      <div class="card">
+        <div class="setting-row">
+          <div><div class="setting-lbl">תדירות</div><div class="setting-sub">כל כמה דקות</div></div>
+          <div class="num-input"><button onclick="adj('si',-5)">−</button><span id="si-val">20</span><button onclick="adj('si',5)">+</button></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-lbl">משך</div><div class="setting-sub">דקות</div></div>
+          <div class="num-input"><button onclick="adj('sd',-1)">−</button><span id="sd-val">2</span><button onclick="adj('sd',1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="sec-lbl">🧘 הפסקה ארוכה</div>
+      <div class="card">
+        <div class="setting-row">
+          <div><div class="setting-lbl">תדירות</div><div class="setting-sub">כל כמה דקות</div></div>
+          <div class="num-input"><button onclick="adj('li',-10)">−</button><span id="li-val">60</span><button onclick="adj('li',10)">+</button></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-lbl">משך</div><div class="setting-sub">דקות</div></div>
+          <div class="num-input"><button onclick="adj('ld',-1)">−</button><span id="ld-val">10</span><button onclick="adj('ld',1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="sec-lbl">🕐 שעות פעילות</div>
+      <div class="card">
+        <div class="setting-row">
+          <div><div class="setting-lbl">הגבל שעות פעילות</div><div class="setting-sub">התוכנה לא תפריע מחוץ לטווח</div></div>
+          <label class="toggle"><input type="checkbox" id="ah-toggle"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="setting-row" id="ah-time-row" style="display:none;">
+          <div class="setting-lbl">שעות פעילות</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="time" class="time-input" id="ah-start" value="09:00">
+            <span style="color:var(--text2);font-size:12px;">עד</span>
+            <input type="time" class="time-input" id="ah-end"   value="18:00">
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-lbl">🎯 מוד למידה — Pomodoro</div>
+      <div class="card">
+        <div class="setting-row">
+          <div><div class="setting-lbl">זמן עבודה</div></div>
+          <div class="num-input"><button onclick="adj('pw',-5)">−</button><span id="pw-val">25</span><button onclick="adj('pw',5)">+</button></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-lbl">הפסקה קצרה</div></div>
+          <div class="num-input"><button onclick="adj('psb',-1)">−</button><span id="psb-val">5</span><button onclick="adj('psb',1)">+</button></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-lbl">הפסקה ארוכה</div></div>
+          <div class="num-input"><button onclick="adj('plb',-5)">−</button><span id="plb-val">15</span><button onclick="adj('plb',5)">+</button></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-lbl">מחזורים עד הפסקה ארוכה</div></div>
+          <div class="num-input"><button onclick="adj('pc',-1)">−</button><span id="pc-val">4</span><button onclick="adj('pc',1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="sec-lbl">🔔 צלילים</div>
+      <div class="card">
+        <div class="setting-row">
+          <div class="setting-lbl">צלילים פעילים</div>
+          <label class="toggle"><input type="checkbox" id="sound-toggle" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-lbl">עוצמה</div>
+          <div class="slider-wrap"><input type="range" min="0" max="100" value="70" id="vol-slider"><span class="slider-val" id="vol-val">70%</span></div>
+        </div>
+        <div style="margin-top:6px;"><div class="setting-lbl" style="margin-bottom:8px;">ערכת צלילים</div>
+        <div class="sound-grid" id="sound-grid">
+          <div class="sound-chip active" data-sound="tibetan"><span class="si">🔔</span>טיבטי</div>
+          <div class="sound-chip" data-sound="gong"><span class="si">🪘</span>גונג</div>
+          <div class="sound-chip" data-sound="chime"><span class="si">🎵</span>פעמון</div>
+          <div class="sound-chip" data-sound="japanese"><span class="si">🎐</span>יפני</div>
+          <div class="sound-chip" data-sound="nature"><span class="si">🍃</span>טבע</div>
+          <div class="sound-chip" data-sound="bowl"><span class="si">🎶</span>קערה</div>
+        </div></div>
+      </div>
+
+      <div class="sec-lbl">🎨 מראה</div>
+      <div class="card">
+        <div class="setting-row">
+          <div class="setting-lbl">ערכת צבעים</div>
+          <div class="theme-row">
+            <button class="theme-chip active" id="td" onclick="setTheme('dark')">🌙 כהה</button>
+            <button class="theme-chip" id="tl" onclick="setTheme('light')">☀️ בהיר</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-lbl">התחל אוטומטית</div>
+          <label class="toggle"><input type="checkbox" id="auto-toggle" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+      </div>
+
+      <div class="sec-lbl">⚠️ איפוס</div>
+      <div class="card"><button class="btn btn-danger btn-full" onclick="resetStats()">🗑 מחק סטטיסטיקות</button></div>
+      <div style="text-align:center;font-size:10px;color:var(--text3);margin-top:18px;padding-bottom:12px;">Breathe v4.0 • Electron</div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<script>
+const { ipcRenderer } = require('electron');
+
+// ── Data ───────────────────────────────────────────────────────────────────
+let cfg, stats;
+let timerRunning=false, shortCD=0, longCD=0, totalSecs=0, secLeft=0, timerInt=null;
+let breathActive=false, breathExIdx=0, breathCycle=0, breathStep=0, breathTO=null;
+let stretchIdx=0, stretchRunning=false, stretchSecs=0, stretchInt=null;
+let focusModeActive=false;
+let pomRunning=false, pomPhase='work', pomSecs=0, pomCycle=0, pomInt=null;
+let audioCtx=null;
+
+const DEFAULT_CFG = {
+  theme:'dark',
+  shortBreak:{interval:20,duration:2},
+  longBreak:{interval:60,duration:10},
+  soundTheme:'tibetan',volume:0.7,soundEnabled:true,autoStart:true,
+  activeHours:{enabled:false,start:'09:00',end:'18:00'},
+  focusMode:{enabled:false,blockedSites:['youtube.com','facebook.com','instagram.com','twitter.com','tiktok.com']},
+  pomodoro:{work:25,shortBreak:5,longBreak:15,cycles:4},
+};
+
+// ── SHORT BREAK ACTIVITIES (random) ───────────────────────────────────────
+const SHORT_ACTIVITIES = [
+  // מתיחות
+  {emoji:'🦅',name:'מתיחת חזה',desc:'ידיים לאחור, חזה קדימה\nהחזק 20 שניות',tip:'מרגיע את כתפי הכיסא',color:'#FFD580',duration:45,cat:'stretch'},
+  {emoji:'🔄',name:'גלגול כתפיים',desc:'10 גלגולים קדימה\n10 גלגולים אחורה',tip:'מפיג מתח בצוואר',color:'#FF7096',duration:45,cat:'stretch'},
+  {emoji:'🙆',name:'מתיחת גב',desc:'שלב ידיים קדימה\nעגל את הגב 20 שניות',tip:'מפיג כאבי גב',color:'#6EF5C4',duration:45,cat:'stretch'},
+  {emoji:'🫁',name:'נשימות עמוקות',desc:'5 נשימות עמוקות\nשאף 4, נשוף 6',tip:'מרגיע ומרענן',color:'#8AAEFF',duration:45,cat:'breath'},
+  // כוח — רגליים
+  {emoji:'🦵',name:'סקוואטס',desc:'10 סקוואטס לאט\nברכיים ישר, גב זקוף',tip:'מחזק ירכיים וישבן',color:'#FFB86C',duration:60,cat:'strength'},
+  {emoji:'⬆️',name:'קפיצות כוכב',desc:'15 קפיצות כוכב\nידיים וברכיים פתוחות',tip:'מעלה את הדופק!',color:'#8AAEFF',duration:60,cat:'cardio'},
+  {emoji:'🧗',name:'הרמת ברכיים',desc:'20 הרמות ברכיים לסירוגין\nכמו ריצה במקום',tip:'קל ויעיל',color:'#C4A8FF',duration:60,cat:'cardio'},
+  {emoji:'🦶',name:'עלייה על קצות האצבעות',desc:'20 פעמים — עלה על קצות\nהאצבעות, רד לאט',tip:'מחזק שוקיים',color:'#6EF5C4',duration:45,cat:'strength'},
+  // כוח — גוף עליון
+  {emoji:'💪',name:'כיפופי זרועות',desc:'10 כיפופי זרועות\nניתן לעשות על הכיסא',tip:'מחזק זרועות',color:'#C4A8FF',duration:60,cat:'strength'},
+  {emoji:'🤸',name:'פושאפ על הכיסא',desc:'8 פושאפ עם ידיים על הכיסא\nגב ישר לאורך כל התנועה',tip:'גב, חזה וזרועות',color:'#FFB86C',duration:60,cat:'strength'},
+  // כוח — ליבה / בטן
+  {emoji:'🏋️',name:'כיווצי בטן בכיסא',desc:'15 כיווצי בטן בישיבה\nמשוך ברכיים לחזה',tip:'מחזק שרירי ליבה',color:'#FF7096',duration:45,cat:'core'},
+  {emoji:'🌀',name:'סיבובי גזע',desc:'10 סיבובים לכל צד\nישיבה ישרה, סובב מהמותן',tip:'גמישות עמוד שדרה',color:'#FFD580',duration:40,cat:'core'},
+];
+
+const STRENGTH_EXERCISES = [
+  // גב
+  {emoji:'🦴',name:'גב — שכיבת גחון',desc:'שכב על הבטן, הרם ידיים ורגליים\n5 שניות, חזור 8 פעמים',tip:'מחזק את שרירי הגב התחתון',color:'#FFB86C',duration:90,cat:'back'},
+  {emoji:'🏊',name:'גב — שחייה ביבשה',desc:'שכב על הבטן\nהרם יד ימין + רגל שמאל, החלף',tip:'מפעיל שרירי גב ותחת',color:'#8AAEFF',duration:60,cat:'back'},
+  {emoji:'🪑',name:'גב — גשר ישבן',desc:'שכב על הגב, ברכיים כפופות\nהרם ישבן למעלה, החזק 3 שניות',tip:'גלוטאוס + גב תחתון',color:'#C4A8FF',duration:75,cat:'back'},
+  // בטן
+  {emoji:'💫',name:'בטן — פלאנק',desc:'החזק תנוחת פלאנק 20 שניות\nגב ישר, בטן מכווצת',tip:'שרירי ליבה מלאים',color:'#6EF5C4',duration:45,cat:'core'},
+  {emoji:'🔁',name:'בטן — ברכיים לחזה',desc:'שכב, משוך ברכיים לחזה\n15 חזרות לאט',tip:'בטן תחתונה',color:'#FF7096',duration:60,cat:'core'},
+  {emoji:'✂️',name:'בטן — מספריים',desc:'שכב, הרם רגליים ישרות\nנענע למעלה/מטה 15 פעמים',tip:'בטן תחתונה וירכיים',color:'#FFD580',duration:60,cat:'core'},
+  // רגליים
+  {emoji:'🦵',name:'רגליים — לאנג\'ס',desc:'צעד גדול קדימה, ברך מטה\n10 חזרות לכל רגל',tip:'ירכיים, ישבן, שוקיים',color:'#FFB86C',duration:90,cat:'legs'},
+  {emoji:'🏋️',name:'רגליים — סקוואט סומו',desc:'כפות רגליים רחבות, אצבעות החוצה\n12 סקוואטים עמוקים',tip:'מחזק ירכיים פנימיות',color:'#8AAEFF',duration:75,cat:'legs'},
+  {emoji:'🦶',name:'רגליים — כריעת כיסא',desc:'שב לאט ועמוד מהכיסא\n10 חזרות בלי ידיים',tip:'סקוואט פונקציונלי',color:'#6EF5C4',duration:60,cat:'legs'},
+];
+
+const LONG_ACTIVITIES = [
+  {emoji:'🧘',name:'מדיטציה קצרה',desc:'שב נוח, עצום עיניים\nנשום לאט 5 דקות',tip:'מפחית סטרס באופן מיידי',color:'#C4A8FF',duration:300},
+  {emoji:'🚶',name:'הפסקת הליכה',desc:'קום וצא לטיול קצר\nגם מסביב לבית',tip:'אוויר טרי לראש!',color:'#6EF5C4',duration:600},
+  {emoji:'☕',name:'הפסקת קפה',desc:'הכן לעצמך משהו חם\nשב ותהנה ללא מסך',tip:'מנוחה אמיתית',color:'#FFD580',duration:600},
+  {emoji:'🌊',name:'סדרת מתיחות',desc:'מתיחת צוואר, כתפיים\nגב וידיים — 5 דקות',tip:'הגוף שלך יודה לך',color:'#8AAEFF',duration:300},
+  {emoji:'💪',name:'אימון כוח קצר',desc:'3 תרגילי כוח × 10 חזרות\nבחר מהרשימה שלמטה',tip:'5 דקות שמשנות הרגלים',color:'#FFB86C',duration:300},
+];
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+async function boot() {
+  cfg   = await ipcRenderer.invoke('load-config') || DEFAULT_CFG;
+  stats = await ipcRenderer.invoke('load-stats')  || {breaks:[],total:0,streak:0,lastDate:'',focusSessions:0,focusMinutes:0};
+  cfg.shortBreak = cfg.shortBreak || {interval:20,duration:2};
+  cfg.longBreak  = cfg.longBreak  || {interval:60,duration:10};
+  cfg.activeHours= cfg.activeHours|| {enabled:false,start:'09:00',end:'18:00'};
+  cfg.focusMode  = cfg.focusMode  || {enabled:false,blockedSites:['youtube.com','facebook.com']};
+  cfg.pomodoro   = cfg.pomodoro   || {work:25,shortBreak:5,longBreak:15,cycles:4};
+
+  applyTheme(cfg.theme);
+  renderSettings();
+  renderStats();
+  buildBreathTabs();
+  buildStretchDots();
+  buildSoundGrid();
+  updateStatChips();
+  refreshStretch();
+  renderBlockedSites();
+  updateSharePreview();
+  renderPomodoroState();
+
+  // Check active hours every minute
+  checkActiveHours();
+  setInterval(checkActiveHours, 60000);
+
+  // Lottie
+  setTimeout(() => {
+    loadLottie('lottie-home','wave');
+    loadLottie('lottie-breath-mascot','breathe');
+    loadLottie('lottie-stretch-mascot','meditation');
+    loadLottie('lottie-stats-mascot','celebrate');
+    loadLottie('lottie-breath-char','breathe');
+    renderStretchDisplay(0);
+  }, 200);
+
+  // Break action from overlay window
+  ipcRenderer.on('break-action', (_, action) => {
+    if (action === 'breathing') showPage('breathing');
+    else if (action === 'stretches') showPage('stretches');
+  });
+
+  // Nav
+  document.querySelectorAll('.nav-btn[data-page]').forEach(b =>
+    b.addEventListener('click', () => showPage(b.dataset.page)));
+  document.getElementById('theme-btn').addEventListener('click', () => setTheme(cfg.theme==='dark'?'light':'dark'));
+  document.getElementById('btn-min').addEventListener('click', () => ipcRenderer.send('window-minimize'));
+  document.getElementById('btn-close').addEventListener('click', () => {
+    if (focusModeActive) ipcRenderer.invoke('disable-focus-mode');
+    ipcRenderer.send('window-close');
+  });
+  document.getElementById('ss-btn').addEventListener('click', toggleTimer);
+  document.getElementById('skip-btn').addEventListener('click', skipNext);
+  document.getElementById('now-btn').addEventListener('click', () => triggerBreak('short'));
+  document.getElementById('breath-btn').addEventListener('click', toggleBreath);
+  document.getElementById('stretch-start-btn').addEventListener('click', toggleStretch);
+  document.getElementById('stretch-prev').addEventListener('click', () => changeStretch(-1));
+  document.getElementById('stretch-next').addEventListener('click', () => changeStretch(1));
+  document.getElementById('vol-slider').addEventListener('input', e => {
+    cfg.volume=e.target.value/100; document.getElementById('vol-val').textContent=e.target.value+'%'; saveConfig();
+  });
+  document.getElementById('sound-toggle').addEventListener('change', e => { cfg.soundEnabled=e.target.checked; saveConfig(); });
+  document.getElementById('auto-toggle').addEventListener('change', e => { cfg.autoStart=e.target.checked; saveConfig(); });
+  document.getElementById('ah-toggle').addEventListener('change', e => {
+    cfg.activeHours.enabled=e.target.checked;
+    document.getElementById('ah-time-row').style.display=e.target.checked?'flex':'none';
+    saveConfig(); checkActiveHours();
+  });
+  document.getElementById('ah-start').addEventListener('change', e => { cfg.activeHours.start=e.target.value; saveConfig(); });
+  document.getElementById('ah-end').addEventListener('change', e => { cfg.activeHours.end=e.target.value; saveConfig(); });
+  document.getElementById('pom-start-btn').addEventListener('click', togglePomodoro);
+  document.getElementById('pom-reset-btn').addEventListener('click', resetPomodoro);
+  document.getElementById('new-site-input').addEventListener('keydown', e => { if(e.key==='Enter') addBlockedSite(); });
+
+  if (cfg.autoStart) startTimer();
+}
+
+// ── Theme ──────────────────────────────────────────────────────────────────
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('theme-btn').textContent=t==='dark'?'🌙':'☀️';
+  document.getElementById('td').classList.toggle('active',t==='dark');
+  document.getElementById('tl').classList.toggle('active',t==='light');
+}
+function setTheme(t) { cfg.theme=t; applyTheme(t); saveConfig(); }
+
+// ── Save ───────────────────────────────────────────────────────────────────
+async function saveConfig() { await ipcRenderer.invoke('save-config',cfg); }
+async function saveStats()  { await ipcRenderer.invoke('save-stats',stats); }
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const nb=document.querySelector(`.nav-btn[data-page="${name}"]`);
+  if(nb) nb.classList.add('active');
+  if(name==='home')  updateTimerDisplay();
+  if(name==='stats') { renderStats(); updateSharePreview(); }
+  if(name==='stretches') renderStretchDisplay(stretchIdx);
+  if(name==='strength') renderStrengthList(strCurrentFilter);
+}
+
+// ── Active Hours ───────────────────────────────────────────────────────────
+function isInActiveHours() {
+  if (!cfg.activeHours?.enabled) return true;
+  const now=new Date(), cur=now.getHours()*60+now.getMinutes();
+  const [sh,sm]=cfg.activeHours.start.split(':').map(Number);
+  const [eh,em]=cfg.activeHours.end.split(':').map(Number);
+  return cur>=sh*60+sm && cur<=eh*60+em;
+}
+
+function checkActiveHours() {
+  const active=isInActiveHours();
+  const el=document.getElementById('active-hours-status');
+  const txt=document.getElementById('ahs-text');
+  if(!cfg.activeHours?.enabled){ if(el) el.style.display='none'; return; }
+  if(el) el.style.display='flex';
+  el.className='active-hours-status '+(active?'ahs-active':'ahs-inactive');
+  if(txt) txt.textContent=active?`פעיל עד ${cfg.activeHours.end}`:`לא פעיל • יתחדש ב-${cfg.activeHours.start}`;
+  // pause/resume timer based on active hours
+  if (!active && timerRunning) {
+    clearInterval(timerInt); timerInt=null;
+  } else if (active && timerRunning && !timerInt) {
+    timerInt=setInterval(tickTimer,1000);
+  }
+}
+
+// ── Lottie ─────────────────────────────────────────────────────────────────
+const LOTTIE_URLS={
+  wave:'https://assets3.lottiefiles.com/packages/lf20_nt1jEz.json',
+  breathe:'https://assets4.lottiefiles.com/packages/lf20_pjdcrdnp.json',
+  meditation:'https://assets10.lottiefiles.com/packages/lf20_4kx2q32n.json',
+  celebrate:'https://assets2.lottiefiles.com/packages/lf20_touohxv0.json',
+};
+const LOTTIE_FB={'wave':'👋','breathe':'🌬️','meditation':'🧘','celebrate':'🎉'};
+
+function loadLottie(id, key, loop=true) {
+  const c=document.getElementById(id); if(!c) return;
+  c.innerHTML='';
+  try {
+    const a=lottie.loadAnimation({container:c,renderer:'svg',loop,autoplay:true,path:LOTTIE_URLS[key]});
+    a.addEventListener('data_failed',()=>c.innerHTML=`<div style="font-size:36px;display:flex;align-items:center;justify-content:center;height:100%;">${LOTTIE_FB[key]||'🌬️'}</div>`);
+  } catch(e) {
+    c.innerHTML=`<div style="font-size:36px;display:flex;align-items:center;justify-content:center;height:100%;">${LOTTIE_FB[key]||'🌬️'}</div>`;
+  }
+}
+
+const STRETCH_EMOJIS=['↗️','↖️','🔄','🫁','🙆','🤲','👁️','🚶'];
+const STRETCH_COLORS=['#8AAEFF','#C4A8FF','#6EF5C4','#FFB86C','#FF7096','#8AAEFF','#C4A8FF','#6EF5C4'];
+function renderStretchDisplay(idx) {
+  const el=document.getElementById('stretch-display'); if(!el) return;
+  const em=STRETCH_EMOJIS[idx%STRETCH_EMOJIS.length], col=STRETCH_COLORS[idx%STRETCH_COLORS.length];
+  el.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;position:relative;">
+    <div style="font-size:72px;animation:bounce 1.8s ease-in-out infinite;">${em}</div>
+    <div style="position:absolute;inset:0;border-radius:50%;border:2px solid ${col};opacity:0.3;animation:ring-p 2s ease-in-out infinite;"></div>
+  </div>`;
+}
+// bounce keyframe for stretch display
+const bStyle=document.createElement('style');
+bStyle.textContent=`@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}`;
+document.head.appendChild(bStyle);
+
+// ── Sound ──────────────────────────────────────────────────────────────────
+function getACtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playTone(freqs,durs,decays){
+  if(!cfg.soundEnabled)return;
+  const ctx=getACtx(),vol=cfg.volume||0.7;
+  freqs.forEach((f,i)=>{
+    const t=ctx.currentTime+durs.slice(0,i).reduce((a,b)=>a+b,0);
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=f;o.type='sine';
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*0.35,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t+decays[i]);
+    o.start(t);o.stop(t+decays[i]+0.1);
+  });
+}
+const SOUNDS={
+  tibetan:()=>playTone([432,528,396],[0,0,0],[2.5,2.0,3.0]),
+  gong:()=>playTone([80,110,160],[0,0,0],[4.0,3.0,2.5]),
+  chime:()=>playTone([880,1108,1318],[0.1,0.15,0.2],[1.5,1.2,1.8]),
+  japanese:()=>playTone([587,659,784,880],[0.1,0.1,0.1,0.1],[1.8,1.5,1.2,2.0]),
+  nature:()=>{
+    if(!cfg.soundEnabled)return;
+    const ctx=getACtx(),buf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*0.25;
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    f.type='bandpass';f.frequency.value=600;f.Q.value=0.4;
+    s.buffer=buf;s.connect(f);f.connect(g);g.connect(ctx.destination);
+    g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime((cfg.volume||0.7)*0.3,ctx.currentTime+0.3);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.5);s.start();s.stop(ctx.currentTime+1.6);
+  },
+  bowl:()=>playTone([196,392,588,784],[0,0,0,0],[4.0,3.5,2.5,2.0]),
+};
+function playSound(){const f=SOUNDS[cfg.soundTheme||'tibetan'];if(f)f();}
+function playPing(){if(!cfg.soundEnabled)return;playTone([880,1108],[0,0.1],[0.7,0.5]);}
+
+// ── Timer ──────────────────────────────────────────────────────────────────
+function startTimer(){
+  if(timerRunning)return;
+  timerRunning=true;
+  shortCD=cfg.shortBreak.interval*60;longCD=cfg.longBreak.interval*60;
+  totalSecs=shortCD;secLeft=shortCD;
+  document.getElementById('ss-btn').textContent='⏸ עצור';
+  timerInt=setInterval(tickTimer,1000);
+  updateTimerDisplay();
+}
+function stopTimer(){timerRunning=false;clearInterval(timerInt);timerInt=null;document.getElementById('ss-btn').textContent='▶ התחל';}
+function toggleTimer(){if(timerRunning)stopTimer();else startTimer();}
+function skipNext(){if(!timerRunning)return;shortCD=cfg.shortBreak.interval*60;updateTimerDisplay();}
+
+function tickTimer(){
+  if(!isInActiveHours())return;
+  shortCD--;longCD--;
+  if(shortCD<=0&&longCD<=0){
+    triggerBreak('long');shortCD=cfg.shortBreak.interval*60;longCD=cfg.longBreak.interval*60;totalSecs=shortCD;
+  } else if(shortCD<=0){
+    triggerBreak('short');shortCD=cfg.shortBreak.interval*60;totalSecs=shortCD;
+  }
+  secLeft=Math.min(shortCD,longCD);
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay(){
+  const s=Math.max(0,secLeft),m=Math.floor(s/60),sec=s%60;
+  const el=document.getElementById('home-timer');
+  if(el)el.textContent=`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  const prog=document.getElementById('home-prog');
+  if(prog&&totalSecs>0)prog.style.width=((totalSecs-s)/totalSecs*100)+'%';
+  const isLong=longCD<shortCD;
+  const badge=document.getElementById('home-badge');
+  if(badge){badge.className='break-badge '+(isLong?'badge-long':'badge-short');badge.textContent=isLong?'🧘 הפסקה ארוכה':'⚡ הפסקה קצרה';}
+}
+
+// ── Break overlay ──────────────────────────────────────────────────────────
+function triggerBreak(type='short'){
+  if(!isInActiveHours())return;
+  playSound();
+  recordBreak(type);
+  const act = type==='short'
+    ? SHORT_ACTIVITIES[Math.floor(Math.random()*SHORT_ACTIVITIES.length)]
+    : LONG_ACTIVITIES[Math.floor(Math.random()*LONG_ACTIVITIES.length)];
+  ipcRenderer.invoke('show-break-overlay',{...act,type,title:type==='short'?'זמן לזוז!':'זמן לנוח באמת!'});
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function breaksToday(){return(stats.breaks||[]).filter(b=>b.date===todayStr()).length;}
+function breaksWeek(){const w=new Date();w.setDate(w.getDate()-7);const ws=w.toISOString().split('T')[0];return(stats.breaks||[]).filter(b=>b.date>=ws).length;}
+function recordBreak(type){
+  stats.total=(stats.total||0)+1;stats.breaks=stats.breaks||[];
+  stats.breaks.push({date:todayStr(),time:new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),type});
+  stats.breaks=stats.breaks.slice(-300);
+  if(stats.lastDate!==todayStr())stats.streak=(stats.streak||0)+1;
+  stats.lastDate=todayStr();
+  saveStats();updateStatChips();
+}
+function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function updateStatChips(){
+  setText('s-today',breaksToday());setText('s-week',breaksWeek());
+  setText('s-streak',stats.streak||0);setText('s-total',stats.total||0);
+  setText('f-sessions',stats.focusSessions||0);
+  setText('f-minutes',stats.focusMinutes||0);
+  setText('f-today',stats.focusSessions||0);
+}
+function renderStats(){
+  setText('b-today',breaksToday());setText('b-week',breaksWeek());
+  setText('b-total',stats.total||0);setText('b-streak',stats.streak||0);
+  setText('b-focus',stats.focusSessions||0);
+  const bars=document.getElementById('chart-bars'),lbls=document.getElementById('chart-lbls');
+  if(!bars)return;bars.innerHTML='';lbls.innerHTML='';
+  const counts=[],dayLbls=['א','ב','ג','ד','ה','ו','ש'];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toISOString().split('T')[0];counts.push({cnt:(stats.breaks||[]).filter(b=>b.date===ds).length,lbl:dayLbls[d.getDay()]});}
+  const mx=Math.max(...counts.map(c=>c.cnt),1);
+  counts.forEach(({cnt,lbl})=>{
+    const col=document.createElement('div');col.className='chart-bar-col';
+    if(cnt>0)col.innerHTML=`<div class="chart-val">${cnt}</div>`;
+    const bar=document.createElement('div');bar.className='chart-bar'+(cnt===0?' empty':'');
+    bar.style.height=Math.max(cnt/mx*100,4)+'%';col.appendChild(bar);bars.appendChild(col);
+    const ll=document.createElement('div');ll.className='chart-bar-col';ll.innerHTML=`<div class="chart-lbl">${lbl}</div>`;lbls.appendChild(ll);
+  });
+  const rec=document.getElementById('recent-breaks');
+  if(rec){
+    const recent=[...(stats.breaks||[])].reverse().slice(0,8);
+    if(!recent.length){rec.innerHTML='<div class="card-sm" style="color:var(--text2);font-size:12px;text-align:center;">עדיין אין הפסקות 😊</div>';}
+    else{rec.innerHTML=recent.map(b=>`<div class="card-sm" style="display:flex;align-items:center;gap:10px;"><span style="font-size:14px;">${b.type==='long'?'🧘':'⚡'}</span><span style="font-size:12px;color:var(--text);">🕐 ${b.time||''} &nbsp; 📅 ${b.date||''}</span><span style="font-size:10px;color:var(--text2);margin-right:auto;">${b.type==='long'?'ארוכה':'קצרה'}</span></div>`).join('');}
+  }
+  const sm=document.getElementById('stats-mascot-msg');
+  if(sm){const t=breaksToday();sm.textContent=t>=5?'מצטיין מוחלט! 🏆':t>=2?'יפה מאוד! ממשיך כך 💪':'בוא נתחיל לנוח יותר!';}
+}
+function resetStats(){stats={breaks:[],total:0,streak:0,lastDate:'',focusSessions:0,focusMinutes:0};saveStats();renderStats();updateStatChips();}
+
+// ── Share ──────────────────────────────────────────────────────────────────
+function getShareText(){
+  const t=stats.total||0,s=stats.streak||0,f=stats.focusSessions||0,today=breaksToday();
+  return `🌬️ Breathe — הפסקות בריאות\n✅ ${t} הפסקות סה"כ\n🔥 ${s} ימי רצף\n🎯 ${f} סשני למידה\n⚡ ${today} הפסקות היום\n\nגם אתם צריכים להפסיק לשבת! 💪`;
+}
+function updateSharePreview(){const el=document.getElementById('share-text-preview');if(el)el.textContent=getShareText();}
+function shareTo(platform){
+  const text=getShareText();
+  const enc=encodeURIComponent(text);
+  // Always copy to clipboard first so it's ready to paste
+  navigator.clipboard.writeText(text).catch(()=>{});
+
+  const urls={
+    facebook:`https://www.facebook.com/sharer/sharer.php?quote=${enc}`,
+    twitter:`https://twitter.com/intent/tweet?text=${enc}`,
+    whatsapp:`https://api.whatsapp.com/send?text=${enc}`,
+    telegram:`https://t.me/share/url?text=${enc}`,
+    instagram:null,
+    copy:null,
+  };
+
+  if(platform==='copy'||platform==='instagram'){
+    const btn=event.currentTarget;const orig=btn.innerHTML;
+    btn.innerHTML=platform==='instagram'?'<span class="share-icon">✅</span>הועתק! פתח Instagram':'<span class="share-icon">✅</span>הועתק!';
+    setTimeout(()=>btn.innerHTML=orig,2500);
+    if(platform==='instagram') ipcRenderer.send('open-share-url','https://www.instagram.com/');
+    return;
+  }
+  if(urls[platform]) ipcRenderer.send('open-share-url',urls[platform]);
+}
+
+// ── Settings ───────────────────────────────────────────────────────────────
+function renderSettings(){
+  setText('si-val',cfg.shortBreak.interval);setText('sd-val',cfg.shortBreak.duration);
+  setText('li-val',cfg.longBreak.interval);setText('ld-val',cfg.longBreak.duration);
+  setText('short-badge',`כל ${cfg.shortBreak.interval} דק'`);
+  setText('long-badge',`כל ${cfg.longBreak.interval} דק'`);
+  setText('pw-val',cfg.pomodoro.work);setText('psb-val',cfg.pomodoro.shortBreak);
+  setText('plb-val',cfg.pomodoro.longBreak);setText('pc-val',cfg.pomodoro.cycles);
+  const vs=document.getElementById('vol-slider');if(vs)vs.value=Math.round((cfg.volume||0.7)*100);
+  setText('vol-val',Math.round((cfg.volume||0.7)*100)+'%');
+  const st=document.getElementById('sound-toggle');if(st)st.checked=cfg.soundEnabled!==false;
+  const at=document.getElementById('auto-toggle');if(at)at.checked=cfg.autoStart!==false;
+  const aht=document.getElementById('ah-toggle');if(aht)aht.checked=cfg.activeHours.enabled;
+  const ahr=document.getElementById('ah-time-row');if(ahr)ahr.style.display=cfg.activeHours.enabled?'flex':'none';
+  const ahs=document.getElementById('ah-start');if(ahs)ahs.value=cfg.activeHours.start;
+  const ahe=document.getElementById('ah-end');if(ahe)ahe.value=cfg.activeHours.end;
+  buildSoundGrid();applyTheme(cfg.theme);
+}
+function adj(key,delta){
+  const map={
+    si:{o:cfg.shortBreak,p:'interval',min:5,max:120},
+    sd:{o:cfg.shortBreak,p:'duration',min:1,max:30},
+    li:{o:cfg.longBreak,p:'interval',min:20,max:180},
+    ld:{o:cfg.longBreak,p:'duration',min:2,max:60},
+    pw:{o:cfg.pomodoro,p:'work',min:5,max:90},
+    psb:{o:cfg.pomodoro,p:'shortBreak',min:1,max:15},
+    plb:{o:cfg.pomodoro,p:'longBreak',min:5,max:30},
+    pc:{o:cfg.pomodoro,p:'cycles',min:1,max:8},
+  };
+  const m=map[key];if(!m)return;
+  m.o[m.p]=Math.max(m.min,Math.min(m.max,m.o[m.p]+delta));
+  setText(key+'-val',m.o[m.p]);
+  setText('short-badge',`כל ${cfg.shortBreak.interval} דק'`);
+  setText('long-badge',`כל ${cfg.longBreak.interval} דק'`);
+  saveConfig();
+}
+function buildSoundGrid(){
+  document.querySelectorAll('.sound-chip').forEach(chip=>{
+    chip.classList.toggle('active',chip.dataset.sound===cfg.soundTheme);
+    chip.onclick=()=>{cfg.soundTheme=chip.dataset.sound;document.querySelectorAll('.sound-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');saveConfig();playSound();};
+  });
+}
+
+// ── Focus Mode ─────────────────────────────────────────────────────────────
+function renderBlockedSites(){
+  const list=document.getElementById('blocked-sites-list');if(!list)return;
+  const sites=cfg.focusMode.blockedSites||[];
+  list.innerHTML=sites.map((s,i)=>`
+    <div class="site-tag">
+      <span>🚫 ${s}</span>
+      <button onclick="removeBlockedSite(${i})">✕</button>
+    </div>`).join('');
+}
+function addBlockedSite(){
+  const inp=document.getElementById('new-site-input');
+  let val=inp.value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
+  if(!val)return;
+  if(!cfg.focusMode.blockedSites.includes(val)){
+    cfg.focusMode.blockedSites.push(val);saveConfig();renderBlockedSites();
+  }
+  inp.value='';
+}
+function removeBlockedSite(idx){
+  cfg.focusMode.blockedSites.splice(idx,1);saveConfig();renderBlockedSites();
+}
+
+async function toggleFocusMode(){
+  const btn=document.getElementById('focus-toggle-btn');
+  if(!focusModeActive){
+    focusModeActive=true;
+    btn.textContent='🛑 כבה מוד למידה';
+    btn.style.background='linear-gradient(135deg,#FF7096,#C4A8FF)';
+
+    // ── Pause the regular break timer ──
+    if(timerRunning && timerInt){ clearInterval(timerInt); timerInt=null; }
+
+    // Block sites (will trigger UAC if needed)
+    const res=await ipcRenderer.invoke('enable-focus-mode',cfg.focusMode.blockedSites);
+    const warn=document.getElementById('focus-admin-warn');
+    if(res.needsAdmin){
+      if(warn) warn.style.display='block';
+    } else {
+      if(warn) warn.style.display='none';
+    }
+
+    // Quiet Windows notifications
+    await ipcRenderer.invoke('set-quiet-hours',true);
+
+    // Start Pomodoro
+    if(!pomRunning) startPomodoro();
+    document.querySelector('.nav-btn[data-page="focus"]').classList.add('focus-active');
+
+    // Update focus stats
+    stats.focusSessions=(stats.focusSessions||0)+1;
+    saveStats();updateStatChips();
+  } else {
+    focusModeActive=false;
+    btn.textContent='🎯 הפעל מוד למידה';
+    btn.style.background='';
+
+    // ── Resume the regular break timer ──
+    if(timerRunning && !timerInt){
+      timerInt=setInterval(tickTimer,1000);
+    }
+
+    await ipcRenderer.invoke('disable-focus-mode');
+    await ipcRenderer.invoke('set-quiet-hours',false);
+    document.getElementById('focus-admin-warn').style.display='none';
+    document.querySelector('.nav-btn[data-page="focus"]').classList.remove('focus-active');
+
+    // Stop Pomodoro
+    if(pomRunning){ pausePomodoro(); }
+    const focusMinutes=Math.floor(((cfg.pomodoro.work*pomCycle)||0));
+    if(focusMinutes>0){ stats.focusMinutes=(stats.focusMinutes||0)+focusMinutes; saveStats(); updateStatChips(); }
+  }
+}
+
+// ── Pomodoro ───────────────────────────────────────────────────────────────
+function renderPomodoroState(){
+  const cycles=cfg.pomodoro.cycles;
+  const dots=document.getElementById('pom-cycles');
+  if(dots){dots.innerHTML=Array.from({length:cycles},(_,i)=>`<div class="pom-dot${i<pomCycle?' done':i===pomCycle?' active':''}"></div>`).join('');}
+}
+function pomTimeStr(secs){return`${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;}
+
+function togglePomodoro(){if(pomRunning)pausePomodoro();else startPomodoro();}
+function startPomodoro(){
+  if(!pomSecs){
+    pomPhase='work';
+    pomSecs=cfg.pomodoro.work*60;
+  }
+  pomRunning=true;
+  document.getElementById('pom-start-btn').textContent='⏸ השהה';
+  document.getElementById('pom-reset-btn').style.display='inline-flex';
+  pomInt=setInterval(tickPom,1000);
+  updatePomDisplay();
+}
+function pausePomodoro(){
+  pomRunning=false;clearInterval(pomInt);
+  document.getElementById('pom-start-btn').textContent='▶ המשך';
+}
+function resetPomodoro(){
+  pomRunning=false;clearInterval(pomInt);
+  pomPhase='work';pomSecs=0;pomCycle=0;
+  document.getElementById('pom-start-btn').textContent='▶ התחל מוד למידה';
+  document.getElementById('pom-reset-btn').style.display='none';
+  setText('pom-timer',pomTimeStr(cfg.pomodoro.work*60));
+  setText('pom-phase','זמן עבודה');
+  setText('pom-status','');
+  renderPomodoroState();
+}
+function tickPom(){
+  pomSecs--;
+  if(pomSecs<=0){
+    clearInterval(pomInt);pomRunning=false;
+    playSound();
+    // Next phase
+    if(pomPhase==='work'){
+      pomCycle++;
+      if(pomCycle>=cfg.pomodoro.cycles){
+        pomPhase='longBreak';pomSecs=cfg.pomodoro.longBreak*60;pomCycle=0;
+        setText('pom-status','🎉 סיימת סדרה! הפסקה ארוכה');
+        // Record focus time
+        stats.focusMinutes=(stats.focusMinutes||0)+(cfg.pomodoro.work*cfg.pomodoro.cycles);
+        saveStats();updateStatChips();
+      } else {
+        pomPhase='shortBreak';pomSecs=cfg.pomodoro.shortBreak*60;
+        setText('pom-status','✅ הפסקה קצרה!');
+      }
+    } else {
+      pomPhase='work';pomSecs=cfg.pomodoro.work*60;
+      setText('pom-status','▶ חזרה לעבודה!');
+    }
+    renderPomodoroState();
+    startPomodoro();
+    return;
+  }
+  updatePomDisplay();
+}
+function updatePomDisplay(){
+  setText('pom-timer',pomTimeStr(pomSecs));
+  const phases={work:'זמן עבודה 🎯',shortBreak:'הפסקה קצרה ☕',longBreak:'הפסקה ארוכה 🧘'};
+  setText('pom-phase',phases[pomPhase]||'');
+  const pomTimerEl=document.getElementById('pom-timer');
+  if(pomTimerEl){
+    pomTimerEl.style.color=pomPhase==='work'?'var(--focus)':pomPhase==='shortBreak'?'var(--accent)':'var(--accent2)';
+  }
+  renderPomodoroState();
+}
+
+// ── Breathing ──────────────────────────────────────────────────────────────
+const BREATH_EX=[
+  {name:'4-7-8',desc:'מפחית חרדה ועוזר להרגע במהירות.',steps:[{l:'שאף',d:4,c:'#8AAEFF'},{l:'החזק',d:7,c:'#C4A8FF'},{l:'נשוף',d:8,c:'#6EF5C4'}],cycles:4},
+  {name:'מרובעת',desc:'מנרמל את מערכת העצבים.',steps:[{l:'שאף',d:4,c:'#8AAEFF'},{l:'החזק',d:4,c:'#C4A8FF'},{l:'נשוף',d:4,c:'#6EF5C4'},{l:'החזק',d:4,c:'#FFD580'}],cycles:4},
+  {name:'עמוקה',desc:'פשוט ויעיל לכל מצב.',steps:[{l:'שאף עמוק',d:5,c:'#8AAEFF'},{l:'נשוף לאט',d:7,c:'#6EF5C4'}],cycles:5},
+];
+function buildBreathTabs(){
+  const w=document.getElementById('breath-tabs');if(!w)return;w.innerHTML='';
+  BREATH_EX.forEach((ex,i)=>{
+    const b=document.createElement('button');
+    b.className='ex-tab'+(i===breathExIdx?' active':'');
+    b.textContent=ex.name;
+    b.onclick=()=>{
+      breathExIdx=i;stopBreath();
+      document.querySelectorAll('.ex-tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+      const d=document.getElementById('breath-desc');if(d)d.textContent=BREATH_EX[i].desc;
+    };
+    w.appendChild(b);
+  });
+  const d=document.getElementById('breath-desc');if(d)d.textContent=BREATH_EX[breathExIdx].desc;
+}
+function toggleBreath(){if(breathActive)stopBreath();else startBreath();}
+function startBreath(){breathActive=true;breathCycle=0;breathStep=0;document.getElementById('breath-btn').textContent='⏹ עצור';runBreathStep();}
+function stopBreath(){
+  breathActive=false;clearTimeout(breathTO);
+  document.getElementById('breath-btn').textContent='▶ התחל';
+  document.getElementById('breath-phase').textContent='';
+  document.getElementById('breath-cycle').textContent='';
+  const orb=document.getElementById('breath-orb');
+  if(orb){orb.style.transform='';orb.style.boxShadow='';}
+}
+function runBreathStep(){
+  if(!breathActive)return;
+  const ex=BREATH_EX[breathExIdx],step=ex.steps[breathStep];
+  const ph=document.getElementById('breath-phase'),cy=document.getElementById('breath-cycle'),orb=document.getElementById('breath-orb');
+  ph.textContent=step.l;ph.style.color=step.c;
+  cy.textContent=`מחזור ${breathCycle+1} / ${ex.cycles}`;
+  if(step.l.includes('שאף')){orb.style.transform='scale(1.45)';orb.style.boxShadow=`0 0 50px ${step.c}88`;orb.style.background=`radial-gradient(circle at 35% 35%,${step.c}CC,${step.c})`;playPing();}
+  else if(step.l.includes('נשוף')){orb.style.transform='scale(0.75)';orb.style.boxShadow=`0 0 15px ${step.c}44`;orb.style.background=`radial-gradient(circle at 35% 35%,${step.c}88,${step.c})`;}
+  else{orb.style.transform='scale(1.12)';orb.style.boxShadow=`0 0 30px ${step.c}66`;}
+  breathTO=setTimeout(()=>{breathStep++;if(breathStep>=ex.steps.length){breathStep=0;breathCycle++;if(breathCycle>=ex.cycles){breathDone();return;}}runBreathStep();},step.d*1000);
+}
+function breathDone(){
+  breathActive=false;
+  document.getElementById('breath-phase').textContent='✨ סיימת!';
+  document.getElementById('breath-phase').style.color='var(--success)';
+  document.getElementById('breath-cycle').textContent='כל הכבוד!';
+  document.getElementById('breath-btn').textContent='▶ התחל שוב';
+  const orb=document.getElementById('breath-orb');if(orb){orb.style.transform='scale(1)';orb.style.background='';}
+  playSound();
+}
+
+// ── Stretches ──────────────────────────────────────────────────────────────
+const STRETCHES=[
+  {name:'מתיחת צוואר ימין',dur:20,instr:'הטה את ראשך לאט לצד ימין.\nהרגש את המתיחה בצוואר.\nנשום בשקט.'},
+  {name:'מתיחת צוואר שמאל',dur:20,instr:'הטה את ראשך לאט לצד שמאל.\nהרגש את המתיחה.\nנשום בשקט.'},
+  {name:'גלגול כתפיים 🔄',dur:15,instr:'גלגל כתפיים לאחור בעיגולים.\n5 פעמים קדימה, 5 אחורה.'},
+  {name:'מתיחת חזה 🫁',dur:20,instr:'שלב ידיים מאחורי גבך.\nפתח את החזה כלפי מעלה.'},
+  {name:'מתיחת גב עליון',dur:20,instr:'שלב ידיים קדימה.\nעגל את הגב ודחוף החוצה.'},
+  {name:'מתיחת פרק יד',dur:15,instr:'הושט יד ישרה קדימה.\nכוף את כף היד כלפי מטה.'},
+  {name:'מנוחת עיניים 👁️',dur:20,instr:'הסתכל על עצם 6 מטר ממך\nלמשך 20 שניות.'},
+  {name:'קימה ותנועה 🚶',dur:30,instr:'קום מהכיסא.\nפסע כמה צעדים.\nהדם זורם!'},
+];
+function buildStretchDots(){
+  const w=document.getElementById('stretch-dots');if(!w)return;w.innerHTML='';
+  STRETCHES.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.onclick=()=>{stopStretch();stretchIdx=i;refreshStretch();};w.appendChild(d);});
+}
+function refreshStretch(){
+  const s=STRETCHES[stretchIdx];
+  setText('stretch-name',s.name);setText('stretch-instr',s.instr);setText('stretch-timer',s.dur);stretchSecs=s.dur;
+  document.getElementById('stretch-prog').style.width='100%';
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===stretchIdx));
+  renderStretchDisplay(stretchIdx);
+}
+function changeStretch(dir){stopStretch();stretchIdx=(stretchIdx+dir+STRETCHES.length)%STRETCHES.length;refreshStretch();}
+function toggleStretch(){if(stretchRunning)stopStretch();else startStretch();}
+function startStretch(){stretchRunning=true;stretchSecs=STRETCHES[stretchIdx].dur;document.getElementById('stretch-start-btn').textContent='⏹ עצור';stretchInt=setInterval(tickStretch,1000);}
+function stopStretch(){stretchRunning=false;clearInterval(stretchInt);document.getElementById('stretch-start-btn').textContent='▶ התחל';refreshStretch();}
+function tickStretch(){
+  stretchSecs--;const total=STRETCHES[stretchIdx].dur;
+  setText('stretch-timer',stretchSecs>0?stretchSecs:'✓');
+  document.getElementById('stretch-prog').style.width=(stretchSecs/total*100)+'%';
+  if(stretchSecs<=0){clearInterval(stretchInt);stretchRunning=false;document.getElementById('stretch-start-btn').textContent='▶ הבא';playPing();setTimeout(()=>changeStretch(1),900);}
+}
+
+// ── Strength exercises ─────────────────────────────────────────────────────
+let strCurrentFilter='all';
+let strExercise=null;
+let strRunning=false, strExSecs=0, strExInt=null;
+
+function renderStrengthList(filter='all'){
+  const list=document.getElementById('strength-list');
+  if(!list)return;
+  const all=[...STRENGTH_EXERCISES];
+  const filtered=filter==='all'?all:all.filter(e=>e.cat===filter);
+  list.innerHTML=filtered.map((ex,i)=>`
+    <div class="card-sm" style="display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;"
+      onmouseover="this.style.borderColor='var(--accent)'"
+      onmouseout="this.style.borderColor=''"
+      onclick="selectStrengthEx(${all.indexOf(ex)})">
+      <span style="font-size:28px;">${ex.emoji}</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:700;color:var(--text);">${ex.name}</div>
+        <div style="font-size:11px;color:var(--text2);">${ex.tip} • ${ex.duration}ש'</div>
+      </div>
+      <span style="width:10px;height:10px;border-radius:50%;background:${ex.color};flex-shrink:0;"></span>
+    </div>`).join('');
+}
+
+function filterStrength(cat, btn){
+  strCurrentFilter=cat;
+  document.querySelectorAll('#strength-cats .ex-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStrengthList(cat);
+}
+
+function selectStrengthEx(idx){
+  strExercise=STRENGTH_EXERCISES[idx];
+  stopStrengthTimer();
+  setText('str-emoji',strExercise.emoji);
+  setText('str-name',strExercise.name);
+  setText('str-desc',strExercise.desc);
+  setText('str-tip','💡 '+strExercise.tip);
+  setText('str-timer',strExercise.duration);
+  setText('str-start-btn','▶ התחל');
+  document.getElementById('str-prog').style.width='100%';
+  document.getElementById('str-prog').style.background=`linear-gradient(90deg,${strExercise.color},${strExercise.color}88)`;
+  document.getElementById('strength-active-card').style.display='block';
+  document.getElementById('strength-active-card').scrollIntoView({behavior:'smooth',block:'start'});
+  strExSecs=strExercise.duration;
+}
+
+function closeStrengthCard(){
+  stopStrengthTimer();
+  document.getElementById('strength-active-card').style.display='none';
+}
+
+function toggleStrengthTimer(){
+  if(strRunning)stopStrengthTimer();
+  else startStrengthTimer();
+}
+
+function startStrengthTimer(){
+  if(!strExercise)return;
+  strRunning=true;strExSecs=strExercise.duration;
+  setText('str-start-btn','⏹ עצור');
+  strExInt=setInterval(tickStrengthTimer,1000);
+}
+
+function stopStrengthTimer(){
+  strRunning=false;clearInterval(strExInt);
+  setText('str-start-btn','▶ התחל');
+  if(strExercise){setText('str-timer',strExercise.duration);document.getElementById('str-prog').style.width='100%';}
+}
+
+function tickStrengthTimer(){
+  strExSecs--;const total=strExercise.duration;
+  setText('str-timer',strExSecs>0?strExSecs:'✓');
+  document.getElementById('str-prog').style.width=(strExSecs/total*100)+'%';
+  if(strExSecs<=0){
+    clearInterval(strExInt);strRunning=false;
+    setText('str-start-btn','▶ שוב');
+    playSound();
+  }
+}
+
+boot().catch(console.error);
+</script>
+</body>
+</html>

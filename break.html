@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07090F;--card:#131828;--accent:#8AAEFF;--accent2:#C4A8FF;--accent3:#6EF5C4;
+  --short:#FFB86C;--long:#8AAEFF;--text:#ECF0FF;--text2:#7880A4;--danger:#FF7096;
+}
+html,body{width:100%;height:100%;background:var(--bg);font-family:'Heebo',sans-serif;color:var(--text);overflow:hidden;border-radius:20px;}
+
+.overlay{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100vh;padding:28px 24px;text-align:center;
+  background:radial-gradient(ellipse at 30% 20%,rgba(138,174,255,0.08),transparent 60%),
+             radial-gradient(ellipse at 70% 80%,rgba(196,168,255,0.06),transparent 60%),
+             var(--bg);
+  animation:fadeIn .35s cubic-bezier(.4,0,.2,1);
+}
+@keyframes fadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+
+.activity-emoji{font-size:88px;margin-bottom:6px;animation:bounce 1.8s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 14px;border-radius:20px;font-size:11px;font-weight:800;
+  margin-bottom:12px;letter-spacing:.04em;
+}
+.badge-short{background:rgba(255,184,108,.12);color:var(--short);border:1px solid rgba(255,184,108,.25);}
+.badge-long {background:rgba(138,174,255,.12);color:var(--long); border:1px solid rgba(138,174,255,.25);}
+
+.title{font-family:'Playfair Display',serif;font-size:28px;color:var(--accent);margin-bottom:6px;line-height:1.2;}
+.activity-name{font-size:22px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.activity-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:20px;white-space:pre-line;}
+
+/* Big countdown ring */
+.ring-wrap{position:relative;width:110px;height:110px;margin:0 auto 20px;}
+svg.ring{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:6;}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .9s linear;}
+.ring-num{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--accent);
+}
+
+.btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:260px;}
+.btn{
+  border:none;border-radius:13px;cursor:pointer;
+  font-family:'Heebo',sans-serif;font-weight:700;font-size:14px;
+  padding:13px;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 20px rgba(138,174,255,.3);}
+.btn-primary:hover{background:var(--accent2);}
+.btn-secondary{background:rgba(196,168,255,.12);color:var(--accent2);border:1px solid rgba(196,168,255,.2);}
+.btn-secondary:hover{background:rgba(196,168,255,.2);}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--text2);border:1px solid rgba(255,255,255,.07);}
+.btn-ghost:hover{background:rgba(255,255,255,.08);}
+
+.tip{font-size:11px;color:var(--text2);margin-top:16px;opacity:.7;}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay">
+  <div class="activity-emoji" id="act-emoji">🏃</div>
+  <div class="badge" id="act-badge">⚡ הפסקה קצרה</div>
+  <div class="title" id="act-title">זמן לזוז!</div>
+  <div class="activity-name" id="act-name">סקוואטס</div>
+  <div class="activity-desc" id="act-desc">10 סקוואטס\nאט לאט, ברכיים ישר</div>
+
+  <div class="ring-wrap">
+    <svg class="ring" width="110" height="110" viewBox="0 0 110 110">
+      <circle class="ring-bg" cx="55" cy="55" r="48"/>
+      <circle class="ring-fill" id="ring-fill" cx="55" cy="55" r="48"
+        stroke-dasharray="301.6" stroke-dashoffset="0"/>
+    </svg>
+    <div class="ring-num" id="ring-num">--</div>
+  </div>
+
+  <div class="btns">
+    <button class="btn btn-primary"   onclick="action('done')">✅ סיימתי!</button>
+    <button class="btn btn-secondary" onclick="action('breathing')">🫁 נשימה במקום</button>
+    <button class="btn btn-secondary" onclick="action('stretches')">🧘 מתיחות במקום</button>
+    <button class="btn btn-ghost"     onclick="action('skip')">דלג</button>
+  </div>
+  <div class="tip" id="act-tip"></div>
+</div>
+
+<script>
+const { ipcRenderer } = require('electron');
+let totalSecs=60, secLeft=60, timerInt=null;
+const CIRC = 2*Math.PI*48;
+
+function action(a){ ipcRenderer.send('break-action', a); }
+
+function startTimer(secs){
+  totalSecs = secs; secLeft = secs;
+  clearInterval(timerInt);
+  tick();
+  timerInt = setInterval(tick, 1000);
+}
+
+function tick(){
+  document.getElementById('ring-num').textContent = secLeft > 0 ? secLeft : '✓';
+  const pct = secLeft / totalSecs;
+  document.getElementById('ring-fill').style.strokeDashoffset = CIRC*(1-pct);
+  if(secLeft <= 0){ clearInterval(timerInt); setTimeout(()=>action('done'),800); return; }
+  secLeft--;
+}
+
+ipcRenderer.on('break-data', (_, data) => {
+  document.getElementById('act-emoji').textContent = data.emoji || '🏃';
+  document.getElementById('act-badge').textContent = data.type==='long' ? '🧘 הפסקה ארוכה' : '⚡ הפסקה קצרה';
+  document.getElementById('act-badge').className   = 'badge badge-'+(data.type||'short');
+  document.getElementById('act-title').textContent  = data.title  || 'זמן לזוז!';
+  document.getElementById('act-name').textContent   = data.name   || '';
+  document.getElementById('act-desc').textContent   = data.desc   || '';
+  document.getElementById('act-tip').textContent    = data.tip    || '';
+  document.getElementById('ring-fill').style.stroke = data.color  || '#8AAEFF';
+  document.getElementById('ring-num').style.color   = data.color  || '#8AAEFF';
+  startTimer(data.duration || 60);
+});
+</script>
+</body>
+</html>
